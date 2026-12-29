@@ -10,12 +10,12 @@ const int SCLPin = 22;
 const int maxSpeed = 250;
 const double degDeadZone = 0.5;
 
-const double kPforward = 9.87;
-const double kPbackward = 8.62;
+const double kPforward = 14.4;
+const double kPbackward = 11.8;
 const double kI = 1.5;
-const float kD = 2.47;
-const int kS = 19;
-const double kG = 80;
+const float kD = 6.5;
+const int kS = 20;
+const double kG = 200;
 
 const double g =  9.80665;
 float integral = 0.0;
@@ -141,10 +141,14 @@ void loop() {
     // Serial.println(kP);
   float output = kP * accelAngle + kD * gyroDeriv;
 
-  if(abs(kD*gyroDeriv) < 1.5){
+  if(abs(kD*gyroDeriv) < 3){
       output =  kP * accelAngle;
   }
-  output += kG * sin(accelAngle * PI/180);
+
+  if(abs(kG * sin(accelAngle * PI/180)) > 6){
+    output += kG * sin(accelAngle * PI/180);
+    Serial.printf("kG:%.2f angle:%.2f kP:%.2f\n", kG * sin(accelAngle * PI/180), accelAngle, kP);
+  }
 
   unsigned long time = micros();
 
@@ -164,7 +168,7 @@ void loop() {
   }
 
   output += kI * integral;
-  Serial.println(kI * integral);
+  //Serial.println(kP);
 
   if (abs(accelAngle) > degDeadZone) {
     direction = (output > 0) ? 1 : -1;
